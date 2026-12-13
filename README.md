@@ -13,9 +13,9 @@ Pro Raum: ein Ventil (`climate`), ein Raumsensor (`sensor`) und eine Wunschtempe
 * Jeder Raum wird als eigene `climate`-Entität angelegt, zum Beispiel `climate.thermik_arbeitszimmer`.
 * Die Wunschtemperatur stellst du an dieser Entität ein, in 0,5-Grad-Schritten und ohne Funkverzögerung.
 * Bei jeder Änderung von Wunschtemperatur, Raumsensor oder einer der optionalen Quellen, und zusätzlich jede Minute, wird das Ventil gesteuert:
-   * Raum kälter als Soll minus 0,5 Grad: Ventil auf 30 °C (voll auf)
+   * Raum kälter als der Soll: Ventil wird abgestuft geöffnet, je nach Abstand. Ventil-Soll = Raum-Soll + Abstand × 5, mindestens Raum-Soll + 1 Grad, höchstens 30 °C. Beispiel: Raum 22,0 °C, Soll 22,5 °C → Ventil auf 25 °C. Ab 1,5 Grad Abstand geht es voll auf 30 °C.
    * Raum so warm wie der Soll oder wärmer: Ventil auf 5 °C (zu)
-   * dazwischen: Ventil bleibt, wie es ist (Hysterese)
+   * Ist das Ventil zu, heizt es erst wieder, wenn der Raum mindestens 0,2 Grad unter dem Soll liegt (gegen ständiges Auf und Zu).
 * Ist das Ventil nicht erreichbar, wird nichts gesendet.
 
 ## Optionale Funktionen
@@ -67,7 +67,7 @@ Mit älteren Versionen funktioniert dasselbe über HACS: Menü, Benutzerdefinier
 
 ## Hinweise
 
-* Das Ventil wird nur auf 5 °C oder 30 °C gestellt, nie dazwischen.
+* Die Ventil-Werte richten sich nach der Raumtemperatur; das interne Thermometer des Ventils bremst also selbst, wenn es am Heizkörper warm wird.
 * Läuft parallel eine Automation, die dasselbe Ventil steuert, diese ausschalten.
 * Den Schedule-Helfer für den Zeitplan legst du vorher in Home Assistant an (Einstellungen, Geräte & Dienste, Helfer).
 * Die Integration ist neu und wenig getestet. Erst mit einem Raum probieren.
@@ -94,9 +94,9 @@ Per room: one valve (`climate`), one room sensor (`sensor`) and a target tempera
 * Each room is created as its own `climate` entity, for example `climate.thermik_arbeitszimmer`.
 * You set the target temperature on this entity, in 0.5-degree steps and without radio delay.
 * On every change of the target temperature, the room sensor or one of the optional sources, and additionally every minute, the valve is controlled:
-   * Room colder than target minus 0.5 degrees: valve set to 30 °C (fully open)
+   * Room colder than the target: the valve opens in steps, depending on the gap. Valve setpoint = room target + gap × 5, at least room target + 1 degree, at most 30 °C. Example: room 22.0 °C, target 22.5 °C → valve set to 25 °C. From a 1.5 degree gap it opens fully to 30 °C.
    * Room at or above the target: valve set to 5 °C (closed)
-   * In between: the valve stays as it is (hysteresis)
+   * Once closed, it only starts heating again when the room is at least 0.2 degrees below the target (prevents constant on/off).
 * If the valve is unavailable, nothing is sent.
 
 ## Optional features
@@ -148,7 +148,7 @@ With older versions, the same works through HACS: menu, Custom repositories, ent
 
 ## Notes
 
-* The valve is only ever set to 5 °C or 30 °C, never in between.
+* Valve setpoints follow the room temperature, so the valve's own thermometer throttles by itself as the radiator warms up.
 * If an automation is also controlling the same valve, turn it off.
 * Create the schedule helper for the schedule feature in Home Assistant beforehand (Settings, Devices & services, Helpers).
 * The integration is new and not heavily tested. Try it with one room first.

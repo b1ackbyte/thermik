@@ -49,13 +49,16 @@ from .const import (
     DEFAULT_TARGET,
     DEFAULT_WINDOW_DELAY,
     DOMAIN,
-    HYSTERESIS,
     MAX_TEMP,
     MIN_TEMP,
     POLL_SECONDS,
+    REOPEN_THRESHOLD,
     TARGET_STEP,
     VALVE_CLOSED,
+    VALVE_GAIN,
+    VALVE_MIN_BOOST,
     VALVE_OPEN,
+    VALVE_STEP,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -292,11 +295,30 @@ class RoomThermostat(ClimateEntity, RestoreEntity):
 
     # ---- Regelung ----
 
+    @staticmethod
+    def _valve_setpoint(ist: float, soll: float) -> float:
+        """Ventil-Soll abgestuft nach dem Abstand zur Wunschtemperatur.
+
+        Je kaelter der Raum im Verhaeltnis zum Soll, desto hoeher das Ventil:
+        Raum-Soll + Abstand * VALVE_GAIN, mindestens Raum-Soll + VALVE_MIN_BOOST,
+        hoechstens VALVE_OPEN, gerundet auf VALVE_STEP.
+        """
+        abstand = soll - ist
+        wanted = soll + max(VALVE_MIN_BOOST, abstand * VALVE_GAIN)
+        wanted = round(wanted / VALVE_STEP) * VALVE_STEP
+        return max(VALVE_CLOSED, min(VALVE_OPEN, wanted))
+
     async def _async_control(self) -> None:
-        """Ventil auf voll auf oder zu stellen, je nach Raumtemperatur."""
+        """Ventil abgestuft oeffnen oder schliessen, je nach Raumtemperatur."""
         valve = self.hass.states.get(self._valve)
         if valve is None or valve.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return
+
+        current = valve.attributes.get(ATTR_TEMPERATURE)
+        try:
+            current = float(current) if current is not None else None
+        except (TypeError, ValueError):
+            current = None
 
         if self._attr_hvac_mode == HVACMode.OFF or self._window_blocked:
             wanted = VALVE_CLOSED
@@ -305,15 +327,19 @@ class RoomThermostat(ClimateEntity, RestoreEntity):
             soll = self._effective_target
             if ist is None or soll is None:
                 return
-            if ist < soll - HYSTERESIS:
-                wanted = VALVE_OPEN
-            elif ist >= soll:
+            abstand = soll - ist
+            if abstand <= 0:
                 wanted = VALVE_CLOSED
+            elif (
+                current is not None
+                and current <= VALVE_CLOSED
+                and abstand < REOPEN_THRESHOLD
+            ):
+                return  # knapp unter Soll und Ventil zu: noch nicht wieder heizen
             else:
-                return  # Hysterese: Ventil unveraendert lassen
+                wanted = self._valve_setpoint(ist, soll)
 
-        current = valve.attributes.get(ATTR_TEMPERATURE)
-        if current is not None and float(current) == wanted:
+        if current is not None and current == wanted:
             return
 
         _LOGGER.debug("%s: Ventil %s auf %s", self.entity_id, self._valve, wanted)

@@ -29,6 +29,15 @@ OPTIONAL_KEYS = (
 VALVE_OPEN = 30.0
 VALVE_CLOSED = 5.0
 HYSTERESIS = 0.5
+
+# Abgestufte Ventilsteuerung: Ventil-Soll = Raum-Soll + Abstand * VALVE_GAIN,
+# mindestens Raum-Soll + VALVE_MIN_BOOST, hoechstens VALVE_OPEN.
+# Beispiel: Raum 22,0, Soll 22,5 -> Abstand 0,5 -> Ventil auf 25,0.
+VALVE_GAIN = 5.0
+VALVE_MIN_BOOST = 1.0
+VALVE_STEP = 0.5
+# Bei geschlossenem Ventil erst ab diesem Abstand wieder heizen (gegen Flattern).
+REOPEN_THRESHOLD = 0.2
 MIN_TEMP = 5.0
 MAX_TEMP = 30.0
 TARGET_STEP = 0.5
