@@ -16,6 +16,7 @@ Pro Raum: ein Ventil (`climate`), ein Raumsensor (`sensor`) und eine Wunschtempe
    * Raum kälter als der Soll: Ventil wird abgestuft geöffnet, je nach Abstand. Ventil-Soll = Raum-Soll + Abstand × 5, mindestens Raum-Soll + 1 Grad, höchstens 30 °C. Beispiel: Raum 22,0 °C, Soll 22,5 °C → Ventil auf 25 °C. Ab 1,5 Grad Abstand geht es voll auf 30 °C.
    * Raum so warm wie der Soll oder wärmer: Ventil auf 5 °C (zu)
    * Ist das Ventil zu, heizt es erst wieder, wenn der Raum mindestens 0,2 Grad unter dem Soll liegt (gegen ständiges Auf und Zu).
+* Gesendet wird nur, wenn sich der Ventil-Wert tatsächlich ändert. Das schont Batterien und Funk.
 * Ist das Ventil nicht erreichbar, wird nichts gesendet.
 
 ## Optionale Funktionen
@@ -72,6 +73,14 @@ Mit älteren Versionen funktioniert dasselbe über HACS: Menü, Benutzerdefinier
 * Den Schedule-Helfer für den Zeitplan legst du vorher in Home Assistant an (Einstellungen, Geräte & Dienste, Helfer).
 * Die Integration ist neu und wenig getestet. Erst mit einem Raum probieren.
 
+## Änderungen
+
+### 1.2.0
+* **Gestufte Ventilsteuerung:** Das Ventil geht nicht mehr immer auf 30 °C, sondern öffnet je nach Abstand zum Soll (Ventil-Soll = Raum-Soll + Abstand × 5, mindestens +1 Grad, höchstens 30 °C). Ab 1,5 Grad Abstand voll auf.
+* **Hysterese:** Ein geschlossenes Ventil öffnet erst wieder ab 0,2 Grad unter dem Soll.
+* **Weniger Funkverkehr:** Es wird nur noch gesendet, wenn sich der Ventil-Wert ändert.
+* **Update:** In HACS bzw. im Marketplace aktualisieren und Home Assistant neu starten. Räume und Einstellungen bleiben erhalten.
+
 ## Unterstützen
 
 Dir gefällt Thermik? Dann freue ich mich über einen Kaffee. Das hält mich wach für den nächsten Code. Danke dir!
@@ -97,6 +106,7 @@ Per room: one valve (`climate`), one room sensor (`sensor`) and a target tempera
    * Room colder than the target: the valve opens in steps, depending on the gap. Valve setpoint = room target + gap × 5, at least room target + 1 degree, at most 30 °C. Example: room 22.0 °C, target 22.5 °C → valve set to 25 °C. From a 1.5 degree gap it opens fully to 30 °C.
    * Room at or above the target: valve set to 5 °C (closed)
    * Once closed, it only starts heating again when the room is at least 0.2 degrees below the target (prevents constant on/off).
+* A command is only sent when the valve value actually changes, which saves batteries and radio traffic.
 * If the valve is unavailable, nothing is sent.
 
 ## Optional features
@@ -152,6 +162,14 @@ With older versions, the same works through HACS: menu, Custom repositories, ent
 * If an automation is also controlling the same valve, turn it off.
 * Create the schedule helper for the schedule feature in Home Assistant beforehand (Settings, Devices & services, Helpers).
 * The integration is new and not heavily tested. Try it with one room first.
+
+## Changelog
+
+### 1.2.0
+* **Stepped valve control:** the valve no longer always goes to 30 °C but opens according to the gap to the target (valve setpoint = room target + gap × 5, at least +1 degree, at most 30 °C). Fully open from a 1.5 degree gap.
+* **Hysteresis:** a closed valve only reopens once the room is 0.2 degrees below target.
+* **Less radio traffic:** commands are only sent when the valve value changes.
+* **Update:** update in HACS or the Marketplace and restart Home Assistant. Rooms and settings are kept.
 
 ## Support
 
